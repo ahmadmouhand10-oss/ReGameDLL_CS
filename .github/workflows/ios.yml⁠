@@ -1,0 +1,26 @@
+name: Build ReGameDLL for iOS
+on: [push, workflow_dispatch]
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Configure CMake
+        run: |
+          cmake -B build \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
+            -DCMAKE_BUILD_TYPE=Release
+      - name: Build server
+        run: cmake --build build --config Release -j4
+      - name: Collect dylibs
+        run: |
+          mkdir -p output
+          find build -name "*.dylib" -exec cp {} output/ \;
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cs16-server-ios
+          path: output/
